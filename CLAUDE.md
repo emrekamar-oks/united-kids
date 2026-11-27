@@ -66,7 +66,9 @@ RLS: veli yalnızca kendi çocuklarının satırlarını okur ve yazar. Çocuğu
 
 Çocuk mikrofon düğmesine dokunur ve konuşur; arkadaş kısa sesli cevap verir. Yazılı arayüz yok (3–4 yaş okuyamaz). Mülakat aracındaki yapı örnek alınabilir: sunucu route'u Claude API'yi çağırır, istemci yalnız ses ve durum gösterir.
 
-Sistem talimatı (özet):
+**Güncelleme (28.11.2026, veli kararı):** Demoda sohbet **Türkçe** ve **5 yaş seviyesinde**, çok basit bir tanışma sohbeti: "Bugün nasılsın?", "Günün nasıl geçti?", en sevdiğin yemek / hayvan / renk / oyuncak gibi sorular. Çatışma yaratabilecek konulara (aile içi durumlar, kardeş/arkadaş kavgası, karşılaştırma, başarı/not, din, siyaset, para, sağlık) girilmez. Karakter: şirin bir bebek avatarı (ara ara hareket eder); ileride çocuk avatar seçer. Aşağıdaki İngilizce öğretim talimatı sonraki sürüm için saklanıyor.
+
+Sistem talimatı (özet, ilk plan):
 - 3–4 yaş çocukla konuşuyorsun. Çok kısa (en çok 2 kısa cümle), basit İngilizce kullan; gerekirse tek kelimelik Türkçe ipucu ekle.
 - Konular: renkler, hayvanlar, duygular, sayılar, videolardaki kelimeler. Konu dışı sorularda nazikçe bu konulara yönlendir.
 - Ad soyad, adres, okul, telefon gibi kişisel bilgi isteme; çocuk verirse tekrar etme.

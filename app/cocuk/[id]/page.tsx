@@ -68,10 +68,9 @@ export default async function ChildHomePage({
         })}
       </ul>
 
-      {/* SimulAI Gün 2 / Adım 8'de gelecek */}
-      <button className="btn btn-primary talk-btn" disabled aria-disabled>
+      <Link href={`/cocuk/${child.id}/sohbet`} className="btn btn-primary talk-btn">
         <span aria-hidden>🎤</span> Arkadaşla konuş
-      </button>
+      </Link>
     </main>
   );
 }

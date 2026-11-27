@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@fontsource/nunito": "^5.3.0",
     "@mux/mux-player-react": "^3.14.1",
     "@mux/ts": "^16.3.0",

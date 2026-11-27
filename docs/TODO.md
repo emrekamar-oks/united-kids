@@ -22,6 +22,16 @@ Plan ve kapsam için tek kaynak [CLAUDE.md](../CLAUDE.md). Bu liste yol boyunca 
 
 ## Gözden geçirilecek
 
+- [ ] **SimulAI kişisel bilgi tekrarı.** Talimat gerçek adı, okul ve şehir adını tekrar etmemesini
+  söylüyor ve testlerde çoğunlukla uyuyor; ama Haiku 5.5 bazen semt adını ("Kadıköy") geri
+  söyledi. Pilottan önce: daha güçlü model (Sonnet 5.5) denenebilir ya da sunucuda cevap
+  gönderilmeden önce çocuğun mesajındaki özel adları süzen bir kontrol eklenebilir.
+- [ ] **SimulAI ses kalitesi.** Tarayıcının konuşma tanıması 3–5 yaş konuşmasında zayıf
+  kalabilir; telefonda gerçek çocukla (velinin yanında) denenmeli. Yetmezse `lib/speech.ts`
+  içi harici bir STT/TTS servisine çevrilir.
+- [ ] **Avatar seçimi.** Şimdilik tek karakter (Pıtır, kurdeleli bebek). Çocuğun avatar seçmesi
+  sonraki sürümde.
+
 - [ ] **GitHub deposu herkese açık.** Kodda sır yok ama CLAUDE.md'deki ürün planı görünüyor.
   İstenirse depo gizliye alınabilir (Vercel bağlantısı etkilenmez).
 - [ ] **Gerçek içerik.** Demo videosu 25 sn; CLAUDE.md 2–3 dk diyor. Dört kategori × iki dil için

@@ -325,6 +325,121 @@ a.profile:active { transform: scale(0.98); }
 .limit-error { grid-column: 1 / -1; text-align: center; }
 form > .icon-btn { cursor: pointer; font-family: inherit; }
 
+/* ---- SimulAI: Pıtır avatarı ---- */
+.baby-wrap { position: relative; display: grid; place-items: center; width: 240px; height: 250px; margin: 0 auto; }
+.baby { position: relative; z-index: 1; overflow: visible; }
+.baby-ring {
+  position: absolute; width: 230px; height: 230px; border-radius: 50%;
+  background: var(--mic-ring); opacity: 0; transform: scale(0.85);
+  transition: opacity 0.3s, transform 0.3s;
+}
+.baby-listening .baby-ring { opacity: 0.7; animation: ring-pulse 1.4s ease-in-out infinite; }
+
+/* Kendi kendine hafif sallanma */
+.baby { animation: baby-bob 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes baby-bob {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-6px) rotate(-1deg); }
+}
+
+/* Göz kırpma: 4.5 sn'de bir */
+.baby-eyes { transform-box: fill-box; transform-origin: center; animation: baby-blink 4.5s infinite; }
+@keyframes baby-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+/* Ara ara baş eğme ve el sallama: 9 sn'de bir */
+.baby-head { transform-box: fill-box; transform-origin: 50% 90%; animation: baby-tilt 9s ease-in-out infinite; }
+@keyframes baby-tilt {
+  0%, 70%, 100% { transform: rotate(0); }
+  76% { transform: rotate(-7deg); }
+  84% { transform: rotate(5deg); }
+}
+.baby-hand-right { transform-box: fill-box; transform-origin: 50% 100%; animation: baby-wave 9s ease-in-out infinite; }
+@keyframes baby-wave {
+  0%, 72%, 100% { transform: translateY(0) rotate(0); }
+  76%, 84% { transform: translateY(-26px) rotate(-18deg); }
+  80% { transform: translateY(-30px) rotate(14deg); }
+}
+.baby-bow { animation: none; }
+
+/* Ağız: normalde gülümser, konuşurken açılıp kapanır */
+.baby-mouth { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.baby-speaking .baby-smile { opacity: 0; }
+.baby-speaking .baby-mouth { opacity: 1; animation: baby-talk 0.32s ease-in-out infinite alternate; }
+@keyframes baby-talk {
+  from { transform: scaleY(0.35); }
+  to { transform: scaleY(1); }
+}
+
+/* Düşünürken başını yana eğer */
+.baby-thinking .baby-head { animation: baby-think 1.6s ease-in-out infinite alternate; }
+@keyframes baby-think {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(6deg); }
+}
+/* Dinlerken kulak verir (hafif öne eğilir) */
+.baby-listening .baby { animation: baby-lean 1.4s ease-in-out infinite alternate; }
+@keyframes baby-lean {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(-4px) scale(1.03); }
+}
+@keyframes ring-pulse {
+  0%, 100% { transform: scale(0.9); }
+  50% { transform: scale(1.02); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .baby, .baby-eyes, .baby-head, .baby-hand-right, .baby-ring, .baby-mouth { animation: none !important; }
+}
+
+/* ---- SimulAI ekranı ---- */
+.chat-screen { gap: 14px; padding-top: 20px; }
+.bubble {
+  position: relative;
+  min-height: 72px;
+  padding: 16px 20px;
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 20px;
+  text-align: center;
+}
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -12px;
+  width: 22px;
+  height: 22px;
+  background: #fff;
+  border-left: 2px solid var(--border);
+  border-top: 2px solid var(--border);
+  transform: translateX(-50%) rotate(45deg);
+}
+.bubble-dots span { display: inline-block; width: 10px; height: 10px; margin: 0 4px; border-radius: 50%; background: var(--light-blue); animation: dot 1s infinite; }
+.bubble-dots span:nth-child(2) { animation-delay: 0.15s; }
+.bubble-dots span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes dot { 0%, 100% { opacity: 0.3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-5px); } }
+.mic-area { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: auto; }
+.mic-btn {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--orange);
+  color: var(--navy);
+  font-size: 48px;
+  box-shadow: 0 0 0 14px var(--mic-ring);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.mic-btn:active { transform: scale(0.95); }
+.mic-btn:disabled { opacity: 0.6; cursor: default; }
+.mic-btn.listening { animation: mic-pulse 1.2s ease-in-out infinite; }
+@keyframes mic-pulse { 0%, 100% { box-shadow: 0 0 0 10px var(--mic-ring); } 50% { box-shadow: 0 0 0 22px var(--mic-ring); } }
+.mic-label { font-weight: 800; color: var(--muted); }
+
 /* ---- Kapanış ---- */
 .time-up { background: var(--navy); color: #fff; max-width: none; }
 .time-up .title { color: #fff; }
