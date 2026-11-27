@@ -28,3 +28,106 @@ body {
   font-weight: 600;
   -webkit-font-smoothing: antialiased;
 }
+
+/* ---- Yerleşim ---- */
+.screen {
+  max-width: 390px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: 32px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.title { font-weight: 800; font-size: 28px; }
+.muted { color: var(--muted); }
+.hint { color: var(--muted); font-size: 14px; margin-top: -8px; }
+.error { color: #b42318; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.row { display: flex; gap: 12px; }
+.row > * { flex: 1; }
+.card {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.footer { margin-top: auto; text-align: center; padding-top: 16px; }
+
+/* ---- Form ---- */
+.field { display: flex; flex-direction: column; gap: 6px; border: 0; }
+.field > span, .field > legend { font-weight: 800; margin-bottom: 6px; }
+input[type="email"], input[type="text"], input:not([type]), input[inputmode] {
+  min-height: var(--touch);
+  padding: 0 18px;
+  font: inherit;
+  font-size: 18px;
+  color: var(--navy);
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  outline: none;
+}
+input:focus-visible { border-color: var(--light-blue); }
+.consent { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; color: var(--muted); }
+.consent input { width: 24px; height: 24px; flex: none; margin-top: 2px; accent-color: var(--orange); }
+.choices { display: flex; gap: 12px; flex-wrap: wrap; }
+.choice input { position: absolute; opacity: 0; pointer-events: none; }
+.choice span {
+  display: grid;
+  place-items: center;
+  min-width: var(--touch);
+  height: var(--touch);
+  padding: 0 12px;
+  font-weight: 800;
+  font-size: 20px;
+  background: #fff;
+  border: 3px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.choice .swatch { width: var(--touch); padding: 0; }
+.choice input:checked + span { border-color: var(--navy); }
+.choice input:focus-visible + span { outline: 3px solid var(--light-blue); }
+
+/* ---- Düğmeler ---- */
+.btn {
+  min-height: var(--touch);
+  padding: 0 20px;
+  font: inherit;
+  font-weight: 800;
+  font-size: 18px;
+  border-radius: var(--radius);
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+.btn:disabled { opacity: 0.6; cursor: default; }
+.btn-primary { background: var(--orange); color: var(--navy); }
+.btn-outline { background: #fff; color: var(--navy); border: 2px dashed var(--light-blue); }
+.btn-ghost { background: transparent; color: var(--muted); border-color: var(--border); }
+.btn-link { background: none; border: 0; color: var(--muted); font: inherit; text-decoration: underline; min-height: var(--touch); cursor: pointer; }
+
+/* ---- Profil kartları ---- */
+.profiles { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.profile {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 88px;
+  padding: 12px 18px;
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+}
+.avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 28px;
+  color: #fff;
+}
+.profile-name { font-weight: 800; font-size: 22px; }
