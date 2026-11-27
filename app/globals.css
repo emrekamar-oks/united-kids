@@ -1,0 +1,30 @@
+:root {
+  --navy: #1b2b5a;
+  --orange: #f59e0b;
+  --bg: #f4f7ff;
+  --border: #dce6ff;
+  --light-blue: #93b4ff;
+  --muted: #4a5a8a;
+  --mic-ring: #fde2a8;
+  --radius: 28px;
+  --touch: 56px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--navy);
+  font-family: "Nunito", system-ui, sans-serif;
+  font-weight: 600;
+  -webkit-font-smoothing: antialiased;
+}
