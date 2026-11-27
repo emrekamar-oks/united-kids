@@ -1,10 +1,11 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import type { Child } from "@/lib/children";
 import { AddChildForm } from "./add-child-form";
 import { ParentGate } from "./parent-gate";
 import { signOut } from "./actions";
 
-// Ekran 1: Profil seçimi (Gün 1 / Adım 2 — işlevsel taslak; görsel tasarım Adım 3'te)
+// Ekran 1: Profil seçimi
 export default async function ProfilesPage() {
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -22,7 +23,8 @@ export default async function ProfilesPage() {
 
       <ul className="profiles">
         {children.map((c) => (
-          <li key={c.id} className="profile">
+          <li key={c.id}>
+            <Link href={`/cocuk/${c.id}`} className="profile">
             <span
               className="avatar"
               style={{
@@ -35,6 +37,7 @@ export default async function ProfilesPage() {
             </span>
             <span className="profile-name">{c.display_name}</span>
             <span className="muted">{c.age} yaş</span>
+            </Link>
           </li>
         ))}
       </ul>
