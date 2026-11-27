@@ -34,6 +34,12 @@ yarn-error.log*
 .env*
 !.env.example
 
+# video dosyaları (Mux'a yüklenir, depoya girmez)
+*.mp4
+*.mov
+*.m4v
+*.webm
+
 # vercel
 .vercel
 
