@@ -4,16 +4,22 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource/nunito/600.css";
 import "@fontsource/nunito/800.css";
 import "./globals.css";
+import { ServiceWorkerRegister } from "./sw-register";
 
 export const metadata: Metadata = {
   title: "United Kids",
-  description: "3–4 yaş için İngilizce ve Fransızca kısa videolar",
+  description: "3–5 yaş için İngilizce ve Fransızca kısa videolar",
+  applicationName: "United Kids",
+  // iPhone: ana ekrandan tam ekran açılsın
+  appleWebApp: { capable: true, title: "United Kids", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#1B2B5A",
+  viewportFit: "cover", // çentikli ekranlarda tam ekran; boşluklar CSS'te safe-area ile
+  themeColor: "#F4F7FF",
 };
 
 export default function RootLayout({
@@ -23,7 +29,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="tr">
-      <body>{children}</body>
+      <body>
+        {children}
+        <ServiceWorkerRegister />
+      </body>
     </html>
   );
 }
