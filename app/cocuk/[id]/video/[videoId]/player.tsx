@@ -1,13 +1,16 @@
 "use client";
 
 import MuxPlayer from "@mux/mux-player-react";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import type { PlaybackTokens } from "@/lib/mux";
+import { TimeRing } from "../../time-ring";
+import { useScreenTimer } from "../../use-screen-timer";
 import { reportWatch, startWatch, type WatchResult } from "./actions";
 
-// Video izleme + yıldız kartı.
-// Oynatıcı yalnızca gerçekten oynayan süreyi sayar (ileri sarma sayılmaz);
-// tamamlanma ve yıldız kararını sunucu verir.
+// Video izleme ekranının canlı kısmı: üst çubuk (kalan süre), oynatıcı, yıldız kartı.
+// Oynatıcı yalnızca gerçekten oynayan süreyi sayar (ileri sarma sayılmaz).
+// Bu süre hem yıldız için hem günlük sayaç için kullanılır; kararları sunucu verir.
 export function VideoWatch({
   childId,
   videoId,
@@ -15,6 +18,10 @@ export function VideoWatch({
   tokens,
   title,
   durationSec,
+  categoryLabel,
+  backHref,
+  remainingSec: initialRemaining,
+  dailyLimitMin,
 }: {
   childId: string;
   videoId: string;
@@ -22,7 +29,13 @@ export function VideoWatch({
   tokens: PlaybackTokens;
   title: string;
   durationSec: number;
+  categoryLabel: string;
+  backHref: string;
+  remainingSec: number;
+  dailyLimitMin: number;
 }) {
+  const timer = useScreenTimer(childId, initialRemaining, dailyLimitMin);
+
   const logPromise = useRef<Promise<string | null> | null>(null);
   const watched = useRef(0);
   const lastTime = useRef<number | null>(null);
@@ -58,6 +71,14 @@ export function VideoWatch({
 
   return (
     <>
+      <header className="home-top">
+        <Link href={backHref} className="icon-btn" aria-label="Geri">
+          ←
+        </Link>
+        <h1 className="title" style={{ fontSize: 22 }}>{categoryLabel}</h1>
+        <TimeRing remainingSec={timer.remainingSec} limitMin={timer.limitMin} />
+      </header>
+
       <MuxPlayer
         className="player"
         playbackId={playbackId}
@@ -71,20 +92,33 @@ export function VideoWatch({
         accentColor="#F59E0B"
         primaryColor="#FFFFFF"
         nohotkeys
-        onPlay={() => {
+        onPlay={(e) => {
+          if (timer.expired.current) {
+            (e.target as HTMLMediaElement).pause();
+            return;
+          }
           void ensureLog();
         }}
+        onPause={() => void timer.flush()}
         onSeeked={(e) => {
           lastTime.current = (e.target as HTMLMediaElement).currentTime;
         }}
         onTimeUpdate={(e) => {
-          const t = (e.target as HTMLMediaElement).currentTime;
+          const media = e.target as HTMLMediaElement;
+          const t = media.currentTime;
           const prev = lastTime.current;
           lastTime.current = t;
           if (prev === null) return;
           const delta = t - prev;
           // Normal oynatmada timeupdate ~0.25 sn aralıkla gelir; büyük sıçrama = sarma.
-          if (delta > 0 && delta < 1.5) watched.current += delta;
+          if (!(delta > 0 && delta < 1.5)) return;
+
+          watched.current += delta;
+          if (timer.addUsage(delta)) {
+            media.pause();
+            return;
+          }
+
           // %90'a gelince bir kez bildir; olmazsa video bitince tekrar denenir.
           if (!thresholdReported.current && watched.current >= threshold) {
             thresholdReported.current = true;
@@ -92,6 +126,7 @@ export function VideoWatch({
           }
         }}
         onEnded={() => {
+          void timer.flush();
           void report();
         }}
       />

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getChildHome } from "@/lib/child-data";
 import { CATEGORIES, LANGUAGES, parseLanguage } from "@/lib/content";
 import { TimeRing } from "./time-ring";
@@ -16,6 +16,7 @@ export default async function ChildHomePage({
   const lang = parseLanguage((await searchParams).dil);
   const data = await getChildHome(id, lang);
   if (!data) notFound();
+  if (data.remainingSec <= 0) redirect(`/cocuk/${id}/bitti`);
 
   const { child, totalStars, dailyLimitMin, remainingSec, categories } = data;
 

@@ -281,4 +281,25 @@ a.profile:active { transform: scale(0.98); }
   padding: 16px 20px;
 }
 .next-card .next-arrow { grid-row: 1 / 3; grid-column: 2; align-self: center; font-size: 28px; font-weight: 800; }
+/* ---- Kapanış ---- */
+.time-up { background: var(--navy); color: #fff; max-width: none; }
+.time-up .title { color: #fff; }
+.time-up .muted { color: var(--light-blue); }
+.time-up-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+  max-width: 350px;
+  margin: 0 auto;
+}
+.time-up-moon { font-size: 96px; }
+.time-up-text { font-size: 20px; }
+.time-up-stars { font-size: 28px; letter-spacing: 8px; }
+.time-up .btn-link { color: var(--light-blue); }
+.time-up .card { color: var(--navy); }
+.btn-block { display: flex; align-items: center; justify-content: center; width: 100%; text-decoration: none; }
 .empty-state { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }

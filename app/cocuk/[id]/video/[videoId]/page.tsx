@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCategoryVideos, getChild, getChildHome, getVideo } from "@/lib/child-data";
+import { getCategoryVideos, getChild, getVideo } from "@/lib/child-data";
 import { findCategory, parseLanguage } from "@/lib/content";
 import { signPlayback } from "@/lib/mux";
-import { TimeRing } from "../../time-ring";
+import { requireTimeLeft } from "@/lib/screen-time";
 import { VideoWatch } from "./player";
 
 // Ekran 3: Video izleme
@@ -23,8 +23,10 @@ export default async function VideoPage({
   const category = findCategory(video.category);
   if (!category) notFound();
 
-  const [home, { videos }, tokens] = await Promise.all([
-    getChildHome(child.id, lang),
+  // Süre dolduysa kapanış ekranına gider; imzalı token hiç üretilmez.
+  const time = await requireTimeLeft(child.id);
+
+  const [{ videos }, tokens] = await Promise.all([
     getCategoryVideos(child.id, category.key, lang),
     signPlayback(video.mux_playback_id),
   ]);
@@ -35,14 +37,6 @@ export default async function VideoPage({
 
   return (
     <main className="screen watch">
-      <header className="home-top">
-        <Link href={backHref} className="icon-btn" aria-label="Geri">
-          ←
-        </Link>
-        <h1 className="title" style={{ fontSize: 22 }}>{category.label}</h1>
-        {home && <TimeRing remainingSec={home.remainingSec} limitMin={home.dailyLimitMin} />}
-      </header>
-
       <VideoWatch
         childId={child.id}
         videoId={video.id}
@@ -50,6 +44,10 @@ export default async function VideoPage({
         tokens={tokens}
         title={video.title}
         durationSec={video.duration_sec}
+        categoryLabel={category.label}
+        backHref={backHref}
+        remainingSec={time.remainingSec}
+        dailyLimitMin={time.dailyLimitMin}
       />
 
       {next && (

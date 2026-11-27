@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCategoryVideos, getChild } from "@/lib/child-data";
 import { findCategory, parseLanguage } from "@/lib/content";
+import { requireTimeLeft } from "@/lib/screen-time";
 
 function formatDuration(sec: number) {
   const m = Math.floor(sec / 60);
@@ -24,6 +25,7 @@ export default async function CategoryPage({
 
   const child = await getChild(id);
   if (!child) notFound();
+  await requireTimeLeft(child.id);
 
   const { videos, watched } = await getCategoryVideos(child.id, category.key, lang);
 
