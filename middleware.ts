@@ -1,8 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Giriş sayfası dışında her sayfa veli oturumu ister.
-const PUBLIC_PATHS = ["/giris"];
+// Bu yollar dışında her sayfa veli oturumu ister.
+const PUBLIC_PATHS = ["/giris", "/auth"];
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -45,7 +45,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (user && isPublic) {
+  if (user && path === "/giris") {
     const url = request.nextUrl.clone();
     url.pathname = "/";
     url.search = "";

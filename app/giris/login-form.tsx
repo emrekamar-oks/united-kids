@@ -5,38 +5,23 @@ import { loginAction, type LoginState } from "./actions";
 
 const initial: LoginState = { step: "email", email: "" };
 
-export function LoginForm() {
+export function LoginForm({ linkError }: { linkError?: boolean }) {
   const [state, action, pending] = useActionState(loginAction, initial);
 
-  if (state.step === "code") {
+  if (state.step === "sent") {
     return (
-      <form action={action} className="stack" key="code">
-        <p className="muted">
-          <strong>{state.email}</strong> adresine bir kod gönderdik. Kodu buraya yazın.
-        </p>
+      <form action={action} className="stack" key="sent">
+        <div className="card stack">
+          <p>
+            <strong>{state.email}</strong> adresine bir giriş bağlantısı gönderdik.
+          </p>
+          <p className="muted">
+            E-postadaki bağlantıya bu cihazda, bu tarayıcıda dokunun. E-posta gelmediyse
+            gereksiz (spam) klasörüne bakın.
+          </p>
+        </div>
         <input type="hidden" name="email" value={state.email} />
-        <label className="field">
-          <span>Kod</span>
-          <input
-            name="token"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={10}
-            required
-            autoFocus
-          />
-        </label>
-        {state.error && <p className="error">{state.error}</p>}
-        <button className="btn btn-primary" name="intent" value="verify" disabled={pending}>
-          {pending ? "Kontrol ediliyor…" : "Giriş yap"}
-        </button>
-        <button
-          className="btn btn-ghost"
-          name="intent"
-          value="reset"
-          formNoValidate
-          disabled={pending}
-        >
+        <button className="btn btn-ghost" name="intent" value="reset" disabled={pending}>
           Başka e-posta kullan
         </button>
       </form>
@@ -45,6 +30,12 @@ export function LoginForm() {
 
   return (
     <form action={action} className="stack" key="email">
+      {linkError && !state.error && (
+        <p className="error">
+          Bağlantı geçersiz ya da süresi dolmuş. Yeni bir bağlantı isteyin ve aynı tarayıcıda açın.
+        </p>
+      )}
+
       <label className="field">
         <span>Veli e-postası</span>
         <input
@@ -68,7 +59,7 @@ export function LoginForm() {
 
       {state.error && <p className="error">{state.error}</p>}
       <button className="btn btn-primary" name="intent" value="send" disabled={pending}>
-        {pending ? "Gönderiliyor…" : "Kod gönder"}
+        {pending ? "Gönderiliyor…" : "Giriş bağlantısı gönder"}
       </button>
     </form>
   );
