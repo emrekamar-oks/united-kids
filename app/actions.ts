@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { GATE_COOKIE } from "@/lib/parent-gate";
 import { createClient } from "@/lib/supabase/server";
 import { AVATAR_COLORS, MAX_AGE, MIN_AGE } from "@/lib/children";
 
@@ -39,5 +41,6 @@ export async function addChild(_prev: AddChildState, formData: FormData): Promis
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
+  (await cookies()).delete(GATE_COOKIE);
   redirect("/giris");
 }

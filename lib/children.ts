@@ -4,6 +4,11 @@ export const MIN_AGE = 2;
 export const MAX_AGE = 7;
 export const AGE_OPTIONS = [3, 4, 5] as const;
 
+// Günlük ekran süresi limiti (dakika); veritabanı kısıtı 5–180 ile aynı.
+export const LIMIT_MIN = 5;
+export const LIMIT_MAX = 180;
+export const LIMIT_STEP = 5;
+
 export type Child = {
   id: string;
   display_name: string;

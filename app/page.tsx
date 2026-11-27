@@ -50,9 +50,14 @@ export default async function ProfilesPage() {
 
       <footer className="footer">
         <ParentGate label="Veli girişi">
-          <form action={signOut}>
-            <button className="btn btn-ghost">Çıkış yap</button>
-          </form>
+          <div className="stack">
+            <Link href="/veli" className="btn btn-primary btn-block">
+              Veli paneli
+            </Link>
+            <form action={signOut}>
+              <button className="btn btn-ghost btn-block">Çıkış yap</button>
+            </form>
+          </div>
         </ParentGate>
       </footer>
     </main>

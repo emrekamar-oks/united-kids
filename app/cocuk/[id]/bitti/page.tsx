@@ -27,6 +27,9 @@ export default async function TimeUpPage({ params }: { params: Promise<{ id: str
       <footer className="footer">
         <ParentGate label="Veli girişi">
           <div className="stack">
+            <Link href={`/veli/${child.id}`} className="btn btn-primary btn-block">
+              Veli paneli (süreyi ayarla)
+            </Link>
             <Link href="/" className="btn btn-outline btn-block">
               Profillere dön
             </Link>

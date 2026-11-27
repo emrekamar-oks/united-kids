@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { unlockParentArea } from "./veli/actions";
 
 // Ebeveyn kapısı: çocuğun veli alanını yanlışlıkla açmasını önleyen basit
 // yetişkin sorusu. Güvenlik önlemi değildir; asıl koruma veli oturumu ve RLS'tir.
@@ -29,9 +30,10 @@ export function ParentGate({ label, children }: { label: string; children: React
   return (
     <form
       className="card stack"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
         if (Number(answer) === q.a * q.b) {
+          await unlockParentArea();
           setState("open");
         } else {
           setWrong(true);
