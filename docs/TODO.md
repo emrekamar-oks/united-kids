@@ -2,16 +2,22 @@
 
 Plan ve kapsam için tek kaynak [CLAUDE.md](../CLAUDE.md). Bu liste yol boyunca çıkan açık işleri tutar.
 
-## Pilottan önce mutlaka
+## ŞU AN ENGELLEYİCİ (telefonda deneme yapılamıyor)
 
-- [ ] **Veli girişini e-posta koduna çevir (özel SMTP ile).**
-  Şu an giriş e-postadaki bağlantıyla yapılıyor. Bağlantı yalnızca istendiği tarayıcıda çalışıyor
-  (telefonda Safari'de isteyip Gmail uygulamasında açınca "access denied"), yeni istek eskisini
-  geçersiz kılıyor ve ana ekrana eklenen uygulamada (PWA) çalışmıyor. Supabase'in hazır e-posta
-  servisinde şablon düzenlenemediği ve saatte yalnızca birkaç e-posta gönderildiği için önce özel
-  SMTP (Gmail uygulama şifresi ya da Resend) bağlanmalı, sonra "Magic Link" şablonuna
-  `{{ .Token }}` eklenip 6 haneli kod akışına dönülmeli. Kod akışının büyük kısmı git geçmişinde
-  (commit 43d5320).
+- [ ] **Veli girişini e-posta koduna çevir (özel SMTP ile).** Telefondan deneme ve Adım 10
+  (uçtan uca deneme) bu iş bitmeden yapılamıyor. Görülen sorunlar (28.11.2026):
+  - **"Çok fazla deneme yapıldı"**: Supabase'in hazır e-posta servisi saatte yalnızca birkaç e-posta
+    gönderiyor; sınır dolunca giriş e-postası hiç gitmiyor. Bu sınır hazır serviste yükseltilemiyor.
+  - **Bağlantı uygulamada açılmıyor**: e-postadaki bağlantı yalnızca istendiği tarayıcıda çalışıyor
+    (Safari'de isteyip Gmail uygulamasında açınca "access denied"); ana ekrana eklenen uygulama
+    (PWA) bağlantıyı kendi içinde açamıyor; yeni istek eskisini geçersiz kılıyor.
+
+  Çözüm: önce özel SMTP (Gmail uygulama şifresi ya da Resend) bağlanır, Supabase'de e-posta hız
+  sınırı yükseltilir, "Magic Link" şablonuna `{{ .Token }}` eklenir ve 6 haneli kod akışına
+  dönülür (kod akışının büyük kısmı git geçmişinde, commit 43d5320). Kod her cihazda, her
+  tarayıcıda ve PWA içinde çalışır.
+
+## Pilottan önce mutlaka
 - [ ] **Next.js güvenlik güncellemesi (PostCSS açığı).**
   `npm audit`: Next 15.5'in içindeki PostCSS'te yüksek önemde açık (GHSA-qx2v-qp2m-jg93 ve
   ilgili). Yalnızca derleme sırasında kendi CSS'imizi işlediği için demo riski düşük; düzeltmesi
