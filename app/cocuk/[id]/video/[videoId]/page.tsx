@@ -4,7 +4,7 @@ import { getCategoryVideos, getChild, getChildHome, getVideo } from "@/lib/child
 import { findCategory, parseLanguage } from "@/lib/content";
 import { signPlayback } from "@/lib/mux";
 import { TimeRing } from "../../time-ring";
-import { VideoPlayer } from "./player";
+import { VideoWatch } from "./player";
 
 // Ekran 3: Video izleme
 export default async function VideoPage({
@@ -43,14 +43,14 @@ export default async function VideoPage({
         {home && <TimeRing remainingSec={home.remainingSec} limitMin={home.dailyLimitMin} />}
       </header>
 
-      <VideoPlayer playbackId={video.mux_playback_id} tokens={tokens} title={video.title} />
-
-      <p className="video-title">{video.title}</p>
-
-      <div className="card star-hint">
-        <span aria-hidden>⭐</span>
-        <span>Videoyu bitir, yıldız kazan</span>
-      </div>
+      <VideoWatch
+        childId={child.id}
+        videoId={video.id}
+        playbackId={video.mux_playback_id}
+        tokens={tokens}
+        title={video.title}
+        durationSec={video.duration_sec}
+      />
 
       {next && (
         <Link href={`/cocuk/${child.id}/video/${next.id}?dil=${lang}`} className="card next-card">

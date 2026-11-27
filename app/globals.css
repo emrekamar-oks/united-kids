@@ -261,6 +261,16 @@ a.profile:active { transform: scale(0.98); }
 .video-title { font-weight: 800; font-size: 20px; }
 .star-hint { display: flex; align-items: center; gap: 12px; font-weight: 800; padding: 16px 20px; }
 .star-hint > span:first-child { font-size: 28px; }
+.star-hint.celebrate { border-color: var(--orange); background: #fff8e8; }
+.star-hint small { font-weight: 600; }
+.badge-line { display: block; margin-top: 4px; }
+.star-pop { animation: star-pop 0.6s ease-out; display: inline-block; }
+@keyframes star-pop {
+  0% { transform: scale(0.2) rotate(-30deg); }
+  60% { transform: scale(1.4) rotate(10deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) { .star-pop { animation: none; } }
 .next-card {
   display: grid;
   grid-template-columns: 1fr auto;
