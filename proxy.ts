@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 // Bu yollar dışında her sayfa veli oturumu ister.
 const PUBLIC_PATHS = ["/giris", "/auth"];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
