@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CHAT_LANGUAGES, type ChatLanguageKey, type LanguageKey } from "@/lib/content";
 import { listen, speak, speechSupport, stopSpeaking, type Listener } from "@/lib/speech";
 import { TimeRing } from "../time-ring";
@@ -11,6 +11,8 @@ import { sendChildMessage, startChat, type ChatResponse } from "./actions";
 import { BabyAvatar, type AvatarState } from "./baby-avatar";
 
 type Phase = "start" | "idle" | "listening" | "thinking" | "speaking";
+
+const noSubscribe = () => () => {};
 
 const NOT_HEARD: Record<ChatLanguageKey, string> = {
   tr: "Seni tam duyamadım. Bir daha söyler misin?",
@@ -41,11 +43,14 @@ export function Chat({
   const [phase, setPhase] = useState<Phase>("start");
   const [bubble, setBubble] = useState<string>("");
   const [hint, setHint] = useState<string>("");
-  const [supported, setSupported] = useState({ listen: true, speak: true });
+  // Tarayıcı desteği yalnızca istemcide bilinir (sunucuda "destekleniyor" varsayılır).
+  const canListen = useSyncExternalStore(
+    noSubscribe,
+    () => speechSupport().listen,
+    () => true,
+  );
+  const supported = { listen: canListen };
   const listener = useRef<Listener | null>(null);
-
-  // Tarayıcı desteği yalnızca istemcide bilinir.
-  useEffect(() => setSupported(speechSupport()), []);
 
   // Sohbet ekranı açık ve görünürken geçen süre sayaçtan düşer.
   const { addUsage, flush } = timer;
