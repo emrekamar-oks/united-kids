@@ -2,7 +2,7 @@
 
 import { getChild } from "@/lib/child-data";
 import { parseChatLanguage, todayInIstanbul } from "@/lib/content";
-import { getTimeStatus } from "@/lib/screen-time";
+import { getTimeStatus, isTimeUp } from "@/lib/screen-time";
 import { friendReply, greeting, type ChatTurn } from "@/lib/simulai";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -16,7 +16,7 @@ export async function startChat(childId: string, rawLang: string): Promise<ChatR
   const lang = parseChatLanguage(rawLang);
   const child = await getChild(childId); // sahiplik: veli oturumu + RLS
   if (!child) return { error: true };
-  if ((await getTimeStatus(child.id)).remainingSec <= 0) return { expired: true };
+  if (isTimeUp((await getTimeStatus(child.id)).remainingSec)) return { expired: true };
 
   const text = greeting(child.display_name, lang);
   await createAdminClient().from("chat_log").insert({ child_id: child.id, role: "assistant", text });
@@ -31,7 +31,7 @@ export async function sendChildMessage(childId: string, rawText: string, rawLang
 
   const child = await getChild(childId);
   if (!child) return { error: true };
-  if ((await getTimeStatus(child.id)).remainingSec <= 0) return { expired: true };
+  if (isTimeUp((await getTimeStatus(child.id)).remainingSec)) return { expired: true };
 
   const admin = createAdminClient();
   await admin.from("chat_log").insert({ child_id: child.id, role: "child", text });

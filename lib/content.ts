@@ -39,6 +39,10 @@ export function findCategory(key: string) {
   return CATEGORIES.find((c) => c.key === key);
 }
 
+// Son birkaç saniye "süre doldu" sayılır: istemci ile sunucu arasındaki küçük
+// farklar kapanış ekranı ↔ ana ekran arasında gidip gelmeye yol açmasın.
+export const TIME_UP_SEC = 10;
+
 // Günlük sayaç Türkiye saatine göre sıfırlanır.
 export function todayInIstanbul(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());

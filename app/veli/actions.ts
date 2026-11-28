@@ -27,9 +27,10 @@ export async function leaveParentArea() {
 }
 
 // Günlük ekran süresi limitini değiştirir (veli). RLS: yalnız kendi çocuğu.
-export async function setDailyLimit(childId: string, minutes: number): Promise<number | null> {
+// Dönüş: kaydedilen dakika; "kapi" = ebeveyn kapısının süresi doldu; null = kaydedilemedi.
+export async function setDailyLimit(childId: string, minutes: number): Promise<number | "kapi" | null> {
   const store = await cookies();
-  if (store.get(GATE_COOKIE)?.value !== "1") return null;
+  if (store.get(GATE_COOKIE)?.value !== "1") return "kapi";
 
   if (!Number.isInteger(minutes) || minutes < LIMIT_MIN || minutes > LIMIT_MAX || minutes % LIMIT_STEP !== 0) {
     return null;

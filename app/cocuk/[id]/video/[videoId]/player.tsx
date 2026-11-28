@@ -22,6 +22,7 @@ export function VideoWatch({
   backHref,
   remainingSec: initialRemaining,
   dailyLimitMin,
+  lang,
 }: {
   childId: string;
   videoId: string;
@@ -33,8 +34,9 @@ export function VideoWatch({
   backHref: string;
   remainingSec: number;
   dailyLimitMin: number;
+  lang: string;
 }) {
-  const timer = useScreenTimer(childId, initialRemaining, dailyLimitMin);
+  const timer = useScreenTimer(childId, initialRemaining, dailyLimitMin, lang);
 
   const logPromise = useRef<Promise<string | null> | null>(null);
   const watched = useRef(0);
@@ -92,6 +94,9 @@ export function VideoWatch({
         accentColor="#F59E0B"
         primaryColor="#FFFFFF"
         nohotkeys
+        // Çocuk ekranında hız menüsü yok (1x); yıldız ve süre kuralları normal hızla hesaplanır.
+        playbackRates={[1]}
+        style={{ ["--playback-rate-button" as string]: "none" }}
         onPlay={(e) => {
           if (timer.expired.current) {
             (e.target as HTMLMediaElement).pause();
@@ -114,7 +119,8 @@ export function VideoWatch({
           if (!(delta > 0 && delta < 1.5)) return;
 
           watched.current += delta;
-          if (timer.addUsage(delta)) {
+          // Ekran süresi gerçek geçen süredir: hızlı oynatmada medya süresini hıza böl.
+          if (timer.addUsage(delta / (media.playbackRate || 1))) {
             media.pause();
             return;
           }

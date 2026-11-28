@@ -1,7 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { todayInIstanbul } from "@/lib/content";
+import { TIME_UP_SEC, todayInIstanbul } from "@/lib/content";
 
 export type TimeStatus = { dailyLimitMin: number; usedSec: number; remainingSec: number };
 
@@ -22,9 +22,13 @@ export async function getTimeStatus(childId: string): Promise<TimeStatus> {
   return { dailyLimitMin, usedSec, remainingSec: Math.max(0, dailyLimitMin * 60 - usedSec) };
 }
 
-// Süre dolduysa çocuk ekranları yerine kapanış ekranına gönderir.
-export async function requireTimeLeft(childId: string): Promise<TimeStatus> {
+export function isTimeUp(remainingSec: number) {
+  return remainingSec <= TIME_UP_SEC;
+}
+
+// Süre dolduysa çocuk ekranları yerine kapanış ekranına gönderir (dil korunur).
+export async function requireTimeLeft(childId: string, lang?: string): Promise<TimeStatus> {
   const status = await getTimeStatus(childId);
-  if (status.remainingSec <= 0) redirect(`/cocuk/${childId}/bitti`);
+  if (isTimeUp(status.remainingSec)) redirect(`/cocuk/${childId}/bitti${lang ? `?dil=${lang}` : ""}`);
   return status;
 }

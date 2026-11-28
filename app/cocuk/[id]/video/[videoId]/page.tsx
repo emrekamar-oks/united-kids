@@ -9,22 +9,21 @@ import { VideoWatch } from "./player";
 // Ekran 3: Video izleme
 export default async function VideoPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ id: string; videoId: string }>;
-  searchParams: Promise<{ dil?: string }>;
 }) {
   const { id, videoId } = await params;
-  const lang = parseLanguage((await searchParams).dil);
 
   const [child, video] = await Promise.all([getChild(id), getVideo(videoId)]);
   if (!child || !video) notFound();
 
   const category = findCategory(video.category);
   if (!category) notFound();
+  // Dil videonun kendisinden gelir (adres çubuğundaki ?dil eksik ya da yanlış olabilir).
+  const lang = parseLanguage(video.language);
 
   // Süre dolduysa kapanış ekranına gider; imzalı token hiç üretilmez.
-  const time = await requireTimeLeft(child.id);
+  const time = await requireTimeLeft(child.id, lang);
 
   const [{ videos }, tokens] = await Promise.all([
     getCategoryVideos(child.id, category.key, lang),
@@ -48,6 +47,7 @@ export default async function VideoPage({
         backHref={backHref}
         remainingSec={time.remainingSec}
         dailyLimitMin={time.dailyLimitMin}
+        lang={lang}
       />
 
       {next && (
