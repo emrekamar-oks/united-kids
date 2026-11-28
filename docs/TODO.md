@@ -4,19 +4,8 @@ Plan ve kapsam için tek kaynak [CLAUDE.md](../CLAUDE.md). Bu liste yol boyunca 
 
 ## Sabah ilk iş (29.11.2026)
 
-- [ ] **Telefondan kodla girişi dene.** Gece yapıldı: Gmail SMTP (veli girdi), "Magic link or OTP"
-  ve "Confirm sign up" şablonlarına 6 haneli kod eklendi (Türkçe), giriş ekranı kodu kabul
-  ediyor (bağlantı da hâlâ çalışıyor). E-posta sınırı saatte 30, aynı kişiye 60 sn'de bir.
-  Henüz gerçek bir e-posta gönderilip denenmedi. Kod gelmezse: Supabase → Authentication →
-  Logs'a bak; Gmail SMTP reddettiyse uygulama şifresi yeniden girilmeli.
-- [ ] **Ana ekrana ekle (Adım 9).** iPhone (Safari → Paylaş → Ana Ekrana Ekle) ve Android
-  (Chrome → Uygulamayı yükle). Uygulama içinde kodla giriş yapılabilmeli.
-- [ ] **Uçtan uca deneme (Adım 10).** Giriş → profil → video (%90 → yıldız) → Pıtır (Türkçe,
+- [ ] **Uçtan uca deneme (Adım 10, Next 16 ile).** Giriş → profil → video (%90 → yıldız) → Pıtır (Türkçe,
   English, Français) → veli paneli → limiti düşürüp kapanış ekranı → limiti artırıp geri dönüş.
-- [ ] **Next 16'yı birleştir.** `next16` dalı hazır: Next 16.4.6, `npm audit` 0 açık, derleme /
-  tip / lint temiz, ana daldaki tüm düzeltmeler içinde. Canlıya almak için `next16` → `main`
-  birleştirilir; sonra yukarıdaki uçtan uca deneme tekrarlanır. (Önizleme yayınında ortam
-  değişkenleri olmadığı için giriş orada çalışmaz.)
 
 ## Pilottan önce mutlaka
 
@@ -54,4 +43,6 @@ Plan ve kapsam için tek kaynak [CLAUDE.md](../CLAUDE.md). Bu liste yol boyunca 
   süre bitişinde kaybolan saniyeler ve kapanış ↔ ana ekran gidip gelmesi, eşzamanlı bildirimle
   ikinci yıldız (SQL 0004, çalıştırıldı ve test edildi), gece yarısı gün sınırı, dil
   parametresinin kaybolması, iPhone ses kilidi, veli kapısı süresi mesajı.
-- [x] Next 16 geçişi ayrı dalda (`next16`) hazırlandı, canlıya alınmadı.
+- [x] Next 16.4.6'ya geçildi ve canlıya alındı (29.11.2026): PostCSS açığı kapandı, `npm audit`
+  0 açık; `middleware.ts` → `proxy.ts`.
+- [x] Kodla giriş telefonda çalışıyor (kod e-postası spam'e düşmüştü), uygulama ana ekrana eklendi.
