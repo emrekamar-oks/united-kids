@@ -68,7 +68,7 @@ export default async function ChildHomePage({
         })}
       </ul>
 
-      <Link href={`/cocuk/${child.id}/sohbet`} className="btn btn-primary talk-btn">
+      <Link href={`/cocuk/${child.id}/sohbet?dil=${lang}`} className="btn btn-primary talk-btn">
         <span aria-hidden>🎤</span> Arkadaşla konuş
       </Link>
     </main>

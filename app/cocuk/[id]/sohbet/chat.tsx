@@ -3,29 +3,41 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { CHAT_LANGUAGES, type ChatLanguageKey, type LanguageKey } from "@/lib/content";
 import { listen, speak, speechSupport, stopSpeaking, type Listener } from "@/lib/speech";
 import { TimeRing } from "../time-ring";
 import { useScreenTimer } from "../use-screen-timer";
 import { sendChildMessage, startChat, type ChatResponse } from "./actions";
 import { BabyAvatar, type AvatarState } from "./baby-avatar";
 
-const LANG = "tr-TR";
-
 type Phase = "start" | "idle" | "listening" | "thinking" | "speaking";
+
+const NOT_HEARD: Record<ChatLanguageKey, string> = {
+  tr: "Seni tam duyamadım. Bir daha söyler misin?",
+  en: "I didn't hear you well. Can you say it again?",
+  fr: "Je n'ai pas bien entendu. Tu peux répéter ?",
+};
 
 export function Chat({
   childId,
   friendName,
   remainingSec,
   dailyLimitMin,
+  initialLang,
+  homeLang,
 }: {
   childId: string;
   friendName: string;
   remainingSec: number;
   dailyLimitMin: number;
+  initialLang: ChatLanguageKey;
+  homeLang: LanguageKey;
 }) {
   const router = useRouter();
   const timer = useScreenTimer(childId, remainingSec, dailyLimitMin);
+  const [lang, setLang] = useState<ChatLanguageKey>(initialLang);
+  const speechLang = CHAT_LANGUAGES.find((l) => l.key === lang)!.speech;
+  const homeHref = `/cocuk/${childId}?dil=${homeLang}`;
   const [phase, setPhase] = useState<Phase>("start");
   const [bubble, setBubble] = useState<string>("");
   const [hint, setHint] = useState<string>("");
@@ -56,7 +68,18 @@ export function Chat({
   function say(text: string) {
     setBubble(text);
     setPhase("speaking");
-    speak(text, LANG, () => setPhase("idle"));
+    speak(text, speechLang, () => setPhase("idle"));
+  }
+
+  // Dil değişince sohbet yeni dilde baştan başlar (👋 ile selam).
+  function changeLang(next: ChatLanguageKey) {
+    if (next === lang) return;
+    listener.current?.stop();
+    stopSpeaking();
+    setLang(next);
+    setBubble("");
+    setHint("");
+    setPhase("start");
   }
 
   function handle(res: ChatResponse) {
@@ -66,7 +89,7 @@ export function Chat({
       return;
     }
     if ("error" in res) {
-      say("Seni tam duyamadım. Bir daha söyler misin?");
+      say(NOT_HEARD[lang]);
       return;
     }
     say(res.reply);
@@ -74,7 +97,7 @@ export function Chat({
 
   async function begin() {
     setPhase("thinking");
-    handle(await startChat(childId));
+    handle(await startChat(childId, lang));
   }
 
   function startListening() {
@@ -83,10 +106,10 @@ export function Chat({
     setHint("");
     setPhase("listening");
     listener.current = listen({
-      lang: LANG,
+      lang: speechLang,
       onResult: async (text) => {
         setPhase("thinking");
-        handle(await sendChildMessage(childId, text));
+        handle(await sendChildMessage(childId, text, lang));
       },
       onError: (reason) => {
         if (reason === "not-allowed") setHint("Mikrofon izni gerekiyor. Bir büyüğünden izin vermesini iste.");
@@ -118,12 +141,26 @@ export function Chat({
   return (
     <>
       <header className="home-top">
-        <Link href={`/cocuk/${childId}`} className="icon-btn" aria-label="Geri">
+        <Link href={homeHref} className="icon-btn" aria-label="Geri">
           ←
         </Link>
         <h1 className="title" style={{ fontSize: 24 }}>{friendName}</h1>
         <TimeRing remainingSec={timer.remainingSec} limitMin={timer.limitMin} />
       </header>
+
+      <nav className="lang-toggle lang-toggle-3" aria-label="Sohbet dili">
+        {CHAT_LANGUAGES.map((l) => (
+          <button
+            key={l.key}
+            className={l.key === lang ? "lang active" : "lang"}
+            aria-pressed={l.key === lang}
+            onClick={() => changeLang(l.key)}
+            disabled={phase === "thinking"}
+          >
+            {l.label}
+          </button>
+        ))}
+      </nav>
 
       <BabyAvatar state={avatarState} />
 
@@ -135,7 +172,7 @@ export function Chat({
             <span />
           </span>
         ) : (
-          bubble || `Merhaba! Ben ${friendName}.`
+          bubble || (lang === "tr" ? `Merhaba! Ben ${friendName}.` : lang === "en" ? "Hello! I am Pitir." : "Bonjour ! Je suis Pitir.")
         )}
       </div>
 
@@ -158,7 +195,7 @@ export function Chat({
         <span className="mic-label">{micLabel}</span>
       </div>
 
-      <Link href={`/cocuk/${childId}`} className="btn btn-ghost btn-block">
+      <Link href={homeHref} className="btn btn-ghost btn-block">
         Sohbeti bitir
       </Link>
     </>

@@ -1,7 +1,7 @@
 "use server";
 
 import { getChild } from "@/lib/child-data";
-import { todayInIstanbul } from "@/lib/content";
+import { parseChatLanguage, todayInIstanbul } from "@/lib/content";
 import { getTimeStatus } from "@/lib/screen-time";
 import { friendReply, greeting, type ChatTurn } from "@/lib/simulai";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -12,18 +12,20 @@ const HISTORY_TURNS = 16;
 export type ChatResponse = { reply: string } | { expired: true } | { error: true };
 
 // Sohbeti açar: Pıtır'ın selamını kaydeder ve döner.
-export async function startChat(childId: string): Promise<ChatResponse> {
+export async function startChat(childId: string, rawLang: string): Promise<ChatResponse> {
+  const lang = parseChatLanguage(rawLang);
   const child = await getChild(childId); // sahiplik: veli oturumu + RLS
   if (!child) return { error: true };
   if ((await getTimeStatus(child.id)).remainingSec <= 0) return { expired: true };
 
-  const text = greeting(child.display_name);
+  const text = greeting(child.display_name, lang);
   await createAdminClient().from("chat_log").insert({ child_id: child.id, role: "assistant", text });
   return { reply: text };
 }
 
 // Çocuğun söylediğini kaydeder, Pıtır'ın cevabını üretip kaydeder.
-export async function sendChildMessage(childId: string, rawText: string): Promise<ChatResponse> {
+export async function sendChildMessage(childId: string, rawText: string, rawLang: string): Promise<ChatResponse> {
+  const lang = parseChatLanguage(rawLang);
   const text = String(rawText ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_CHILD_TEXT);
   if (!text) return { error: true };
 
@@ -44,7 +46,7 @@ export async function sendChildMessage(childId: string, rawText: string): Promis
     .limit(HISTORY_TURNS);
   const history = ((data ?? []) as ChatTurn[]).reverse();
 
-  const reply = await friendReply(child.display_name, child.age, history);
+  const reply = await friendReply(child.display_name, child.age, history, lang);
   await admin.from("chat_log").insert({ child_id: child.id, role: "assistant", text: reply });
   return { reply };
 }

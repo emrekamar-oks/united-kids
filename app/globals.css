@@ -192,6 +192,10 @@ a.profile:active { transform: scale(0.98); }
   text-decoration: none;
 }
 .lang.active { background: var(--navy); color: #fff; }
+button.lang { border: 0; background: transparent; font: inherit; font-weight: 800; font-size: 16px; cursor: pointer; }
+button.lang.active { background: var(--navy); }
+button.lang:disabled { cursor: default; }
+.lang-toggle-3 { grid-template-columns: repeat(3, 1fr); }
 
 .categories {
   list-style: none;

@@ -17,6 +17,20 @@ export const LANGUAGES = [
 
 export type LanguageKey = (typeof LANGUAGES)[number]["key"];
 
+// Pıtır'la sohbet dili: ana ekrandaki dil seçimini izler (English / Français);
+// sohbet ekranında ayrıca Türkçe seçilebilir.
+export const CHAT_LANGUAGES = [
+  { key: "tr", label: "Türkçe", speech: "tr-TR" },
+  { key: "en", label: "English", speech: "en-US" },
+  { key: "fr", label: "Français", speech: "fr-FR" },
+] as const;
+
+export type ChatLanguageKey = (typeof CHAT_LANGUAGES)[number]["key"];
+
+export function parseChatLanguage(v: string | undefined): ChatLanguageKey {
+  return v === "tr" || v === "fr" ? v : "en";
+}
+
 export function parseLanguage(v: string | undefined): LanguageKey {
   return v === "fr" ? "fr" : "en";
 }
