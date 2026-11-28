@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 // Onay metni hukuki destekle netleşene kadar sürüm etiketiyle kaydedilir.
@@ -19,6 +20,21 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
 
   if (intent === "reset") {
     return { step: "email", email };
+  }
+
+  // E-postadaki 6 haneli kod: her cihazda, her tarayıcıda ve ana ekrandaki
+  // uygulamada çalışır (bağlantı yalnız istendiği tarayıcıda çalışır).
+  if (intent === "verify") {
+    const token = String(formData.get("token") ?? "").replace(/\D/g, "");
+    if (token.length < 6 || token.length > 10) {
+      return { step: "sent", email, error: "E-postadaki kodu yazın." };
+    }
+    const supabase = await createClient();
+    const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
+    if (error) {
+      return { step: "sent", email, error: "Kod hatalı ya da süresi dolmuş. Yeni kod isteyebilirsiniz." };
+    }
+    redirect("/");
   }
 
   if (!EMAIL_RE.test(email)) {

@@ -11,17 +11,31 @@ export function LoginForm({ linkError }: { linkError?: boolean }) {
   if (state.step === "sent") {
     return (
       <form action={action} className="stack" key="sent">
-        <div className="card stack">
-          <p>
-            <strong>{state.email}</strong> adresine bir giriş bağlantısı gönderdik.
-          </p>
-          <p className="muted">
-            E-postadaki bağlantıya bu cihazda, bu tarayıcıda dokunun. E-posta gelmediyse
-            gereksiz (spam) klasörüne bakın.
-          </p>
-        </div>
+        <p className="muted">
+          <strong>{state.email}</strong> adresine bir e-posta gönderdik. İçindeki{" "}
+          <strong>6 haneli kodu</strong> buraya yazın. E-posta gelmediyse gereksiz (spam)
+          klasörüne bakın.
+        </p>
         <input type="hidden" name="email" value={state.email} />
-        <button className="btn btn-ghost" name="intent" value="reset" disabled={pending}>
+        <label className="field">
+          <span>Kod</span>
+          <input
+            name="token"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9 ]*"
+            maxLength={12}
+            autoFocus
+          />
+        </label>
+        {state.error && <p className="error">{state.error}</p>}
+        <button className="btn btn-primary" name="intent" value="verify" disabled={pending}>
+          {pending ? "Kontrol ediliyor…" : "Giriş yap"}
+        </button>
+        <p className="muted small">
+          E-postada kod yerine bağlantı varsa, bağlantıya bu cihazda ve bu tarayıcıda dokunun.
+        </p>
+        <button className="btn btn-ghost" name="intent" value="reset" disabled={pending} formNoValidate>
           Başka e-posta kullan
         </button>
       </form>
