@@ -5,7 +5,9 @@
 // yetmezse yalnızca bu dosyanın içi harici bir ses servisine çevrilir; sohbet
 // ekranı aynı arayüzü kullanmaya devam eder.
 
-export type Listener = { stop: () => void };
+// stop(): "konuşmam bitti" — o ana kadar duyulan gönderilir.
+// abort(): iptal — hiçbir şey gönderilmez (ekrandan çıkış, dil değişimi).
+export type Listener = { stop: () => void; abort: () => void };
 
 export type ListenOptions = {
   lang: string;
@@ -50,7 +52,7 @@ export function listen(opts: ListenOptions): Listener {
   if (!Ctor) {
     opts.onError("unsupported");
     opts.onEnd();
-    return { stop: () => {} };
+    return { stop: () => {}, abort: () => {} };
   }
   const rec = new Ctor();
   rec.lang = opts.lang;
@@ -59,7 +61,9 @@ export function listen(opts: ListenOptions): Listener {
   rec.maxAlternatives = 1;
 
   let delivered = false;
+  let aborted = false;
   rec.onresult = (e) => {
+    if (aborted) return;
     const parts: string[] = [];
     for (let i = 0; i < e.results.length; i++) parts.push(e.results[i][0]?.transcript ?? "");
     const text = parts.join(" ").trim();
@@ -69,6 +73,7 @@ export function listen(opts: ListenOptions): Listener {
     }
   };
   rec.onerror = (e) => {
+    if (aborted) return;
     const reason =
       e.error === "not-allowed" || e.error === "service-not-allowed"
         ? "not-allowed"
@@ -85,7 +90,27 @@ export function listen(opts: ListenOptions): Listener {
     opts.onError("other");
     opts.onEnd();
   }
-  return { stop: () => rec.stop() };
+  return {
+    stop: () => rec.stop(),
+    abort: () => {
+      aborted = true;
+      try {
+        rec.abort();
+      } catch {
+        // zaten kapanmış
+      }
+    },
+  };
+}
+
+// iPhone Safari sesi yalnızca bir dokunuşun içinde başlatılan konuşmayla açar.
+// Dokunuş anında boş ve sessiz bir cümle okutarak sonraki (beklemeli) cevapların
+// çalmasını sağlar.
+export function unlockSpeech() {
+  if (!speechSupport().speak) return;
+  const u = new SpeechSynthesisUtterance(" ");
+  u.volume = 0;
+  window.speechSynthesis.speak(u);
 }
 
 function pickVoice(lang: string): SpeechSynthesisVoice | undefined {

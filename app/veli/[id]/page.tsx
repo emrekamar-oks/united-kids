@@ -90,7 +90,7 @@ export default async function ParentChildPage({ params }: { params: Promise<{ id
             {d.chats.map((c) => (
               <li key={c.id} className={c.role === "child" ? "chat-child" : "chat-ai"}>
                 <span className="muted small">
-                  {c.role === "child" ? d.child.display_name : "Arkadaş"} · {timeFmt.format(new Date(c.createdAt))}
+                  {c.role === "child" ? d.child.display_name : "Pıtır"} · {timeFmt.format(new Date(c.createdAt))}
                 </span>
                 <span>{c.text}</span>
               </li>

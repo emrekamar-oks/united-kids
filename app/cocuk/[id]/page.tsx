@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getChildHome } from "@/lib/child-data";
 import { CATEGORIES, LANGUAGES, parseLanguage } from "@/lib/content";
+import { isTimeUp } from "@/lib/screen-time";
 import { TimeRing } from "./time-ring";
 
 // Ekran 2: Çocuğun ana ekranı
@@ -16,7 +17,7 @@ export default async function ChildHomePage({
   const lang = parseLanguage((await searchParams).dil);
   const data = await getChildHome(id, lang);
   if (!data) notFound();
-  if (data.remainingSec <= 0) redirect(`/cocuk/${id}/bitti`);
+  if (isTimeUp(data.remainingSec)) redirect(`/cocuk/${id}/bitti?dil=${lang}`);
 
   const { child, totalStars, dailyLimitMin, remainingSec, categories } = data;
 

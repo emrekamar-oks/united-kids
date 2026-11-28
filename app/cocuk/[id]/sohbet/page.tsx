@@ -18,7 +18,7 @@ export default async function ChatPage({
   const { dil } = await searchParams;
   const child = await getChild(id);
   if (!child) notFound();
-  const time = await requireTimeLeft(child.id);
+  const time = await requireTimeLeft(child.id, parseLanguage(dil));
 
   return (
     <main className="screen chat-screen">

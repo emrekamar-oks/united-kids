@@ -25,7 +25,7 @@ export default async function CategoryPage({
 
   const child = await getChild(id);
   if (!child) notFound();
-  await requireTimeLeft(child.id);
+  await requireTimeLeft(child.id, lang);
 
   const { videos, watched } = await getCategoryVideos(child.id, category.key, lang);
 

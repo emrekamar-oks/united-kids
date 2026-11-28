@@ -1,23 +1,27 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { LIMIT_MAX, LIMIT_MIN, LIMIT_STEP } from "@/lib/children";
 import { setDailyLimit } from "../actions";
 
 export function LimitControl({ childId, initial }: { childId: string; initial: number }) {
   const [value, setValue] = useState(initial);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<"" | "kayit" | "kapi">("");
   const [pending, startTransition] = useTransition();
 
   function change(next: number) {
     const prev = value;
     setValue(next);
-    setError(false);
+    setError("");
     startTransition(async () => {
       const saved = await setDailyLimit(childId, next);
-      if (saved === null) {
+      if (saved === "kapi") {
         setValue(prev);
-        setError(true);
+        setError("kapi");
+      } else if (saved === null) {
+        setValue(prev);
+        setError("kayit");
       } else {
         setValue(saved);
       }
@@ -46,7 +50,13 @@ export function LimitControl({ childId, initial }: { childId: string; initial: n
       >
         +
       </button>
-      {error && <p className="error limit-error">Kaydedilemedi, tekrar deneyin.</p>}
+      {error === "kayit" && <p className="error limit-error">Kaydedilemedi, tekrar deneyin.</p>}
+      {error === "kapi" && (
+        <p className="error limit-error">
+          Güvenlik sorusunun süresi doldu (10 dk). <Link href="/">Profillere dönüp</Link> &quot;Veli
+          girişi&quot;nden tekrar girin.
+        </p>
+      )}
     </div>
   );
 }

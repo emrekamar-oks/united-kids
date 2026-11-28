@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CHAT_LANGUAGES, type ChatLanguageKey, type LanguageKey } from "@/lib/content";
-import { listen, speak, speechSupport, stopSpeaking, type Listener } from "@/lib/speech";
+import { listen, speak, speechSupport, stopSpeaking, unlockSpeech, type Listener } from "@/lib/speech";
 import { TimeRing } from "../time-ring";
 import { useScreenTimer } from "../use-screen-timer";
 import { sendChildMessage, startChat, type ChatResponse } from "./actions";
@@ -36,13 +36,18 @@ export function Chat({
   homeLang: LanguageKey;
 }) {
   const router = useRouter();
-  const timer = useScreenTimer(childId, remainingSec, dailyLimitMin);
+  const timer = useScreenTimer(childId, remainingSec, dailyLimitMin, homeLang);
   const [lang, setLang] = useState<ChatLanguageKey>(initialLang);
   const speechLang = CHAT_LANGUAGES.find((l) => l.key === lang)!.speech;
   const homeHref = `/cocuk/${childId}?dil=${homeLang}`;
   const [phase, setPhase] = useState<Phase>("start");
   const [bubble, setBubble] = useState<string>("");
   const [hint, setHint] = useState<string>("");
+  const listener = useRef<Listener | null>(null);
+  // Konuşma turu sayacı: ekrandan çıkış, dil değişimi ya da yeni tur başlayınca
+  // artar; eski turdan gelen cevap ve ses bitişleri yok sayılır.
+  const turn = useRef(0);
+
   // Tarayıcı desteği yalnızca istemcide bilinir (sunucuda "destekleniyor" varsayılır).
   const canListen = useSyncExternalStore(
     noSubscribe,
@@ -50,7 +55,6 @@ export function Chat({
     () => true,
   );
   const supported = { listen: canListen };
-  const listener = useRef<Listener | null>(null);
 
   // Sohbet ekranı açık ve görünürken geçen süre sayaçtan düşer.
   const { addUsage, flush } = timer;
@@ -61,73 +65,92 @@ export function Chat({
     return () => clearInterval(id);
   }, [addUsage]);
 
-  // Ekrandan çıkarken sesi ve mikrofonu kapat.
+  // Ekrandan çıkarken: bekleyen cevapları yok say, mikrofonu iptal et, sesi kes.
   useEffect(
     () => () => {
-      listener.current?.stop();
+      turn.current++;
+      listener.current?.abort();
       stopSpeaking();
     },
     [],
   );
 
-  function say(text: string) {
+  // Yeni bir tur başlatır: önceki turdan kalan her şeyi geçersiz kılar.
+  function newTurn() {
+    turn.current++;
+    listener.current?.abort();
+    listener.current = null;
+    stopSpeaking();
+    return turn.current;
+  }
+
+  function say(text: string, t: number) {
+    if (t !== turn.current) return;
     setBubble(text);
     setPhase("speaking");
-    speak(text, speechLang, () => setPhase("idle"));
+    speak(text, speechLang, () => {
+      if (t === turn.current) setPhase("idle");
+    });
   }
 
   // Dil değişince sohbet yeni dilde baştan başlar (👋 ile selam).
   function changeLang(next: ChatLanguageKey) {
     if (next === lang) return;
-    listener.current?.stop();
-    stopSpeaking();
+    newTurn();
     setLang(next);
     setBubble("");
     setHint("");
     setPhase("start");
   }
 
-  function handle(res: ChatResponse) {
+  function handle(res: ChatResponse, t: number) {
+    if (t !== turn.current) return; // ekrandan çıkıldı ya da dil değişti
     if ("expired" in res) {
       stopSpeaking();
-      void flush().finally(() => router.replace(`/cocuk/${childId}/bitti`));
+      void flush().finally(() => router.replace(`/cocuk/${childId}/bitti?dil=${homeLang}`));
       return;
     }
     if ("error" in res) {
-      say(NOT_HEARD[lang]);
+      say(NOT_HEARD[lang], t);
       return;
     }
-    say(res.reply);
+    say(res.reply, t);
   }
 
   async function begin() {
+    const t = newTurn();
+    unlockSpeech(); // iPhone: sesi dokunuş anında aç (await'ten önce)
     setPhase("thinking");
-    handle(await startChat(childId, lang));
+    handle(await startChat(childId, lang), t);
   }
 
   function startListening() {
     if (timer.expired.current) return;
-    stopSpeaking();
+    const t = newTurn();
     setHint("");
     setPhase("listening");
     listener.current = listen({
       lang: speechLang,
       onResult: async (text) => {
+        if (t !== turn.current) return;
         setPhase("thinking");
-        handle(await sendChildMessage(childId, text, lang));
+        handle(await sendChildMessage(childId, text, lang), t);
       },
       onError: (reason) => {
+        if (t !== turn.current) return;
         if (reason === "not-allowed") setHint("Mikrofon izni gerekiyor. Bir büyüğünden izin vermesini iste.");
         else if (reason === "no-speech") setHint("Seni duyamadım, tekrar dokun ve konuş.");
         else if (reason === "unsupported") setHint("Bu tarayıcı konuşmayı anlamıyor.");
       },
-      onEnd: () => setPhase((p) => (p === "listening" ? "idle" : p)),
+      onEnd: () => {
+        if (t === turn.current) setPhase((p) => (p === "listening" ? "idle" : p));
+      },
     });
   }
 
   function onMic() {
     if (phase === "start") void begin();
-    else if (phase === "listening") listener.current?.stop();
+    else if (phase === "listening") listener.current?.stop(); // konuşmam bitti → gönder
     else if (phase === "idle" || phase === "speaking") startListening();
   }
 

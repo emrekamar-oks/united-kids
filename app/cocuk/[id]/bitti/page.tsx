@@ -1,19 +1,27 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getChild } from "@/lib/child-data";
-import { getTimeStatus } from "@/lib/screen-time";
+import { parseLanguage } from "@/lib/content";
+import { getTimeStatus, isTimeUp } from "@/lib/screen-time";
 import { ParentGate } from "../../../parent-gate";
 import { signOut } from "../../../actions";
 
 // Süre dolunca açılan nazik kapanış. Buradan yalnızca ebeveyn kapısıyla çıkılır.
-export default async function TimeUpPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function TimeUpPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ dil?: string }>;
+}) {
   const { id } = await params;
+  const lang = parseLanguage((await searchParams).dil);
   const child = await getChild(id);
   if (!child) notFound();
 
-  // Veli limiti artırdıysa çocuk kaldığı yerden devam edebilir.
+  // Veli limiti artırdıysa çocuk kaldığı yerden (aynı dilde) devam edebilir.
   const time = await getTimeStatus(child.id);
-  if (time.remainingSec > 0) redirect(`/cocuk/${child.id}`);
+  if (!isTimeUp(time.remainingSec)) redirect(`/cocuk/${child.id}?dil=${lang}`);
 
   return (
     <main className="screen time-up">
