@@ -22,9 +22,10 @@ Plan ve kapsam için tek kaynak [CLAUDE.md](../CLAUDE.md). Bu liste yol boyunca 
 
 - [ ] **Kayıt onay metni.** Giriş ekranındaki bilgilendirme/açık rıza metni taslak (`taslak-1`).
   Hukuki destekle netleşmeli; KVKK teyidi gerekli.
-- [ ] **E-posta göndericisi.** Şimdilik veli kişisel Gmail'i (günde ~500 e-posta). Pilotta
-  kurumsal bir adres / alan adı (ör. Resend) daha güvenilir; Supabase de Gmail'i "kişisel"
-  diye uyarıyor.
+- [ ] **E-posta göndericisi.** Şimdilik veli kişisel Gmail'i (günde ~500 e-posta). 29.11.2026:
+  kod e-postası alıcıda **spam klasörüne düştü**; velilerin kodu bulamaması pilotta en olası
+  giriş sorunu olur. Pilottan önce kendi alan adıyla (SPF/DKIM ayarlı) kurumsal bir gönderici
+  (ör. Resend) bağlanmalı; o zamana kadar giriş ekranında "spam klasörüne bakın" uyarısı var.
 
 ## Gözden geçirilecek
 
