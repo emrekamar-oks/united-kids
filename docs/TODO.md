@@ -2,12 +2,13 @@
 
 Plan ve kapsam için tek kaynak [CLAUDE.md](../CLAUDE.md). Bu liste yol boyunca çıkan açık işleri tutar.
 
-## Sabah ilk iş (29.11.2026)
+## Demo tamam
 
-- [ ] **Uçtan uca deneme (Adım 10, Next 16 ile).** Giriş → profil → video (%90 → yıldız) → Pıtır (Türkçe,
-  English, Français) → veli paneli → limiti düşürüp kapanış ekranı → limiti artırıp geri dönüş.
+CLAUDE.md'deki 10 adımın hepsi bitti; uçtan uca deneme telefonda (Next 16 ile) başarılı: giriş →
+profil → video (%90 → yıldız) → Pıtır (Türkçe, English, Français) → veli paneli → limiti
+düşürüp kapanış ekranı → limiti artırıp geri dönüş.
 
-## Pilottan önce mutlaka
+## Pilottan önce mutlaka (30 çocuk)
 
 - [ ] **Kayıt onay metni.** Giriş ekranındaki bilgilendirme/açık rıza metni taslak (`taslak-1`).
   Hukuki destekle netleşmeli; KVKK teyidi gerekli.
@@ -46,3 +47,6 @@ Plan ve kapsam için tek kaynak [CLAUDE.md](../CLAUDE.md). Bu liste yol boyunca 
 - [x] Next 16.4.6'ya geçildi ve canlıya alındı (29.11.2026): PostCSS açığı kapandı, `npm audit`
   0 açık; `middleware.ts` → `proxy.ts`.
 - [x] Kodla giriş telefonda çalışıyor (kod e-postası spam'e düşmüştü), uygulama ana ekrana eklendi.
+- [x] Yıldız ölçümü düzeltildi: izlenen süre tarayıcının oynatılan aralıklarından (telefonda
+  kısa videoda %90 eşiği kaçıyordu).
+- [x] Uçtan uca deneme (Adım 10) telefonda başarılı.
