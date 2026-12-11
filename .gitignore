@@ -46,3 +46,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# araştırma notları ve raporlar (yerel)
+research_notes/
+reports/
